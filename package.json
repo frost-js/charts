@@ -1,6 +1,6 @@
 {
     "name": "@fr0st/charts",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "private": false,
     "description": "Standalone responsive canvas bar, line, area, pie, donut, scatter, polar area, and radar charts.",
     "keywords": [
@@ -59,7 +59,7 @@
         "baseline newly available"
     ],
     "devDependencies": {
-        "@fr0st/eslint-config": "^6.0.1",
+        "@fr0st/eslint-config": "^6.0.2",
         "@playwright/test": "^1.65.2",
         "eslint": "^10.16.0",
         "monocart-reporter": "2.14.1",
