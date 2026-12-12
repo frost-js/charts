@@ -2439,7 +2439,7 @@ function normalizeOptions(options, defaults) {
 	labels.padding = Math.max(0, parseNumber(labels.padding, defaultLabels.padding));
 	labels.boxWidth = Math.max(0, parseNumber(labels.boxWidth, defaultLabels.boxWidth));
 	labels.boxHeight = Math.max(0, parseNumber(labels.boxHeight, defaultLabels.boxHeight));
-	for (const dimension of ["maxWidth", "maxHeight"]) if (options.legend[dimension] != null) options.legend[dimension] = Math.max(0, parseNumber(options.legend[dimension], Infinity));
+	for (const dimension of ["maxWidth", "maxHeight"]) if (options.legend[dimension] != null) options.legend[dimension] = Math.max(0, parseNumber(options.legend[dimension], 1e400));
 	for (const name of ["x", "y"]) {
 		const axis = options.scales[name];
 		const defaultAxis = defaults.scales[name];
