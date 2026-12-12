@@ -5,6 +5,25 @@ test.describe('Chart rendering', () => {
     test.beforeEach(setupChart);
 
     test.describe('data geometry', () => {
+        test('draws the two bars in dataset order with the expected heights', async ({ page }) => {
+            await page.evaluate(() => window.createChart({ type: 'bar' }));
+
+            // Sample well inside the bars, away from antialiased edges.
+            const colors = await page.locator('canvas').evaluate((canvas) => {
+                const context = canvas.getContext('2d');
+                const sample = (x, y) => [...context.getImageData(canvas.width * x, canvas.height * y, 1, 1).data];
+
+                return [sample(.25, .75), sample(.75, .75), sample(.25, .25), sample(.75, .25)];
+            });
+
+            expect(colors).toEqual([
+                [255, 0, 0, 255],
+                [0, 0, 255, 255],
+                [0, 0, 0, 0],
+                [0, 0, 255, 255],
+            ]);
+        });
+
         for (const type of ['bar', 'line', 'pie']) {
             test(`${type} renders visible data and supports pointer tooltips`, async ({ page }) => {
                 await page.evaluate((type) => window.createChart({ type }), type);
