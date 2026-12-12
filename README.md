@@ -48,7 +48,7 @@ Import the minified ESM bundle directly from a CDN:
 
 ```html
 <script type="module">
-    import Chart from 'https://cdn.jsdelivr.net/npm/@fr0st/charts@latest/dist/frost-charts.esm.min.js';
+    import Chart from 'https://cdn.jsdelivr.net/npm/@fr0st/charts@1/dist/frost-charts.esm.min.js';
 </script>
 ```
 
@@ -59,7 +59,7 @@ Load the bundle from your own copy or a CDN:
 ```html
 <script src="/path/to/dist/frost-charts.min.js"></script>
 <!-- or -->
-<script src="https://cdn.jsdelivr.net/npm/@fr0st/charts@latest/dist/frost-charts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fr0st/charts@1/dist/frost-charts.min.js"></script>
 <script>
     const { Chart } = globalThis;
 </script>
@@ -312,7 +312,7 @@ The test server uses port `3002` by default. Set `PORT` to use a different port.
 
 `npm run test:headed` and `npm run test:ui` also use the existing bundles and open headed browsers or the Playwright UI.
 
-To view the demo, open `demo/index.html` in your browser after building.
+After building, open [`demo/index.html`](./demo/index.html) in your browser. The demo uses the local build and loads Frost UI styles from jsDelivr.
 
 ## License
 
