@@ -85,7 +85,8 @@ test.describe('Circular charts', () => {
     test.describe('donut data boundaries', () => {
         test('renders empty data with a finite scale', async ({ page }) => {
             await page.evaluate(() => window.createChart({
-                type: 'donut', data: { labels: [], datasets: [] },
+                type: 'donut',
+                data: { labels: [], datasets: [] },
             }));
 
             expect(await page.evaluate(() => window.chart.getValues())).toEqual([]);
@@ -129,7 +130,8 @@ test.describe('Circular charts', () => {
                 }));
 
                 await expect(page.evaluate((value) => window.chart.setData({
-                    labels: ['Bad'], datasets: [{ data: [value] }],
+                    labels: ['Bad'],
+                    datasets: [{ data: [value] }],
                 }), value)).rejects.toThrow(message);
 
                 expect(await page.evaluate(() => window.chart.getLabels())).toEqual(['Only']);

@@ -242,7 +242,8 @@ test.describe('Cartesian charts', () => {
             test.describe(type, () => {
                 test('renders empty data with a finite scale', async ({ page }) => {
                     await page.evaluate((type) => window.createChart({
-                        type, data: { labels: [], datasets: [] },
+                        type,
+                        data: { labels: [], datasets: [] },
                     }), type);
 
                     expect(await page.evaluate(() => window.chart.getValues())).toEqual([]);
@@ -301,7 +302,8 @@ test.describe('Cartesian charts', () => {
                         }
 
                         await expect(page.evaluate((value) => window.chart.setData({
-                            labels: ['Bad'], datasets: [{ data: [value] }],
+                            labels: ['Bad'],
+                            datasets: [{ data: [value] }],
                         }), value)).rejects.toThrow(message);
 
                         expect(await page.evaluate(() => window.chart.getLabels())).toEqual(['Only']);

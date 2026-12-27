@@ -180,7 +180,12 @@ test.describe('Chart interactions', () => {
                     const corner = pixels.data[(top * pixels.width + left) * 4 + 3];
 
                     window.tooltipBounds = {
-                        left, top, right: Math.max(...xs), bottom: Math.max(...ys), translucent, corner,
+                        left,
+                        top,
+                        right: Math.max(...xs),
+                        bottom: Math.max(...ys),
+                        translucent,
+                        corner,
                         anchorX: this.active.anchorX - this.canvasRect.x,
                         anchorY: this.active.anchorY - this.canvasRect.y,
                     };

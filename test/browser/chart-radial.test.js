@@ -112,11 +112,13 @@ test.describe('Radial charts', () => {
 
                 test('rejects negative values without replacing existing data', async ({ page }) => {
                     await page.evaluate((type) => window.createChart({
-                        type, data: { labels: ['Only'], datasets: [{ data: [0] }] },
+                        type,
+                        data: { labels: ['Only'], datasets: [{ data: [0] }] },
                     }), type);
 
                     await expect(page.evaluate(() => window.chart.setData({
-                        labels: ['Bad'], datasets: [{ data: [-1] }],
+                        labels: ['Bad'],
+                        datasets: [{ data: [-1] }],
                     }))).rejects.toThrow('Dataset 0 circular and radial values must be nonnegative.');
 
                     expect(await page.evaluate(() => window.chart.getLabels())).toEqual(['Only']);

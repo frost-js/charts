@@ -30,7 +30,8 @@ test.describe('Chart animation', () => {
                 test(`${type} respects ${name}`, async ({ page }) => {
                     await page.emulateMedia({ reducedMotion });
                     await page.evaluate(({ type, duration }) => window.createChart({
-                        type, animation: { duration },
+                        type,
+                        animation: { duration },
                     }), { type, duration });
 
                     const frame = () => page.locator('canvas').evaluate((canvas) => canvas.toDataURL());
