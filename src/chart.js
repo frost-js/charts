@@ -9,6 +9,7 @@ import PolarAreaChart from './charts/polar-area.js';
 import RadarChart from './charts/radar.js';
 import { formatValue, normalizeData } from './data.js';
 import { ease } from './easing.js';
+import { isCircularChart, usesRadialScale } from './helpers.js';
 import Grid from './layers/grid.js';
 import LabelsR from './layers/labels-r.js';
 import LabelsX from './layers/labels-x.js';
@@ -446,7 +447,7 @@ export default class Chart {
         const horizontal = this.#settings.type === 'bar' && this.#settings.orientation === 'horizontal';
         const scaleSize = horizontal ? this.#width : this.#height;
         const tickSize = this.#settings.font.size * (horizontal ? 5 : 2.5);
-        const radial = ['radar', 'polarArea'].includes(this.#settings.type);
+        const radial = usesRadialScale(this.#settings.type);
         const maxSteps = radial ? 5 : Math.floor(scaleSize / tickSize);
 
         this.#outerRect = new Rect(
@@ -587,7 +588,7 @@ export default class Chart {
             return [];
         }
 
-        const circular = ['pie', 'donut', 'polarArea'].includes(this.#settings.type);
+        const circular = isCircularChart(this.#settings.type);
         const scatter = this.#settings.type === 'scatter';
         const values = [];
 
@@ -624,7 +625,7 @@ export default class Chart {
      * @returns {boolean} Whether the item is visible.
      */
     isDataVisible(datasetIndex, index) {
-        const circular = ['pie', 'donut', 'polarArea'].includes(this.#settings?.type);
+        const circular = isCircularChart(this.#settings?.type);
         const exists = this.#data?.datasets[datasetIndex]?.data[index] != null;
 
         return exists && this.isDatasetVisible(datasetIndex) && (!circular || !this.#hiddenItems.has(`${datasetIndex}:${index}`));
@@ -744,7 +745,7 @@ export default class Chart {
      * @param {boolean} visible Whether to show the item.
      */
     setDataVisibility(datasetIndex, index, visible) {
-        if (!['pie', 'donut', 'polarArea'].includes(this.#settings?.type) || this.#data?.datasets[datasetIndex]?.data[index] == null) {
+        if (!isCircularChart(this.#settings?.type) || this.#data?.datasets[datasetIndex]?.data[index] == null) {
             return;
         }
 
@@ -814,7 +815,7 @@ export default class Chart {
             legend: new Legend(this, this.#settings.legend),
         };
 
-        if (['radar', 'polarArea'].includes(this.#settings.type)) {
+        if (usesRadialScale(this.#settings.type)) {
             this.#layers.grid = new RadialGrid(this, this.#settings.scales.r);
         } else if (!['pie', 'donut'].includes(this.#settings.type)) {
             this.#layers.ticksX = new LabelsX(this, this.#settings.scales.x.ticks);
@@ -843,7 +844,7 @@ export default class Chart {
                 break;
         }
 
-        if (['radar', 'polarArea'].includes(this.#settings.type)) {
+        if (usesRadialScale(this.#settings.type)) {
             this.#layers.ticksR = new LabelsR(this, this.#settings.scales.r.ticks);
         }
 
@@ -1046,7 +1047,7 @@ export default class Chart {
         this.#layers.tooltip.setActive(item);
         this.#layers.tooltip.render();
 
-        if (['pie', 'donut', 'polarArea'].includes(this.#settings.type)) {
+        if (isCircularChart(this.#settings.type)) {
             this.#layers.chart.render(this.#progress);
         }
 

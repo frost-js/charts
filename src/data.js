@@ -1,4 +1,4 @@
-import { parseNumber } from './helpers.js';
+import { isCircularChart, parseNumber } from './helpers.js';
 
 /**
  * @typedef {object} ChartDataset
@@ -168,7 +168,7 @@ function normalizeDataset(dataset, index, labelCount, type) {
     const pointRadius = Math.max(0, parseNumber(dataset.pointRadius, type === 'scatter' ? 4 : 2));
     const fillOpacity = Math.max(0, Math.min(1, parseNumber(dataset.fillOpacity, type === 'polarArea' ? .75 : .2)));
 
-    const circular = ['pie', 'donut', 'polarArea'].includes(type);
+    const circular = isCircularChart(type);
     const defaultColor = defaultColors[index % defaultColors.length];
     const backgroundColor = dataset.backgroundColor ?? (circular ? defaultColors : defaultColor);
     const borderColor = dataset.borderColor ?? (circular ? '#ffffff' : defaultColor);
@@ -212,7 +212,7 @@ function normalizeValues(data, type, index) {
             throw new TypeError(`Dataset ${index} values must be finite numbers.`);
         }
 
-        if (['pie', 'donut', 'polarArea', 'radar'].includes(type) && value < 0) {
+        if ((isCircularChart(type) || type === 'radar') && value < 0) {
             throw new RangeError(`Dataset ${index} circular and radial values must be nonnegative.`);
         }
 

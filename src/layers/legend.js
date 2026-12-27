@@ -4,7 +4,7 @@
 /** @import Rect from '../rect.js'; */
 /** @import { LayerLayoutCallback } from './layer.js'; */
 
-import { measureText, updateFont, wrapLines } from '../helpers.js';
+import { isCircularChart, measureText, updateFont, wrapLines } from '../helpers.js';
 import Layer from './layer.js';
 
 /** @typedef {NormalizedChartDataset & {datasetIndex: number, index?: number, visible: boolean}} LegendItem */
@@ -76,7 +76,7 @@ export default class Legend extends Layer {
             visible: this.chart.isDatasetVisible(datasetIndex),
         }));
 
-        if (['pie', 'donut', 'polarArea'].includes(this.chart.options.type)) {
+        if (isCircularChart(this.chart.options.type)) {
             const labels = this.chart.options.data.labels;
 
             datasets = datasets.flatMap((dataset) => {

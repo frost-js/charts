@@ -12,6 +12,24 @@
 	* @property {number} fontBoundingBoxDescent The distance below the baseline.
 	*/
 	/**
+	* @param {string} type The chart type.
+	* @returns {boolean} Whether colors, visibility and legend entries apply to individual slices.
+	*/
+	function isCircularChart(type) {
+		return [
+			"pie",
+			"donut",
+			"polarArea"
+		].includes(type);
+	}
+	/**
+	* @param {string} type The chart type.
+	* @returns {boolean} Whether the chart needs radial grid lines and ticks.
+	*/
+	function usesRadialScale(type) {
+		return type === "radar" || type === "polarArea";
+	}
+	/**
 	* Measures text using a font-metric fallback for older canvas implementations.
 	* @param {CanvasRenderingContext2D} context The measuring context.
 	* @param {string|number} text The text to measure.
@@ -221,11 +239,7 @@
 		const borderWidth = Math.max(0, parseNumber(dataset.borderWidth, 1));
 		const pointRadius = Math.max(0, parseNumber(dataset.pointRadius, type === "scatter" ? 4 : 2));
 		const fillOpacity = Math.max(0, Math.min(1, parseNumber(dataset.fillOpacity, type === "polarArea" ? .75 : .2)));
-		const circular = [
-			"pie",
-			"donut",
-			"polarArea"
-		].includes(type);
+		const circular = isCircularChart(type);
 		const defaultColor = defaultColors[index % defaultColors.length];
 		const backgroundColor = dataset.backgroundColor ?? (circular ? defaultColors : defaultColor);
 		const borderColor = dataset.borderColor ?? (circular ? "#ffffff" : defaultColor);
@@ -261,12 +275,7 @@
 			}
 			value = parseNumber(value, NaN);
 			if (!Number.isFinite(value)) throw new TypeError(`Dataset ${index} values must be finite numbers.`);
-			if ([
-				"pie",
-				"donut",
-				"polarArea",
-				"radar"
-			].includes(type) && value < 0) throw new RangeError(`Dataset ${index} circular and radial values must be nonnegative.`);
+			if ((isCircularChart(type) || type === "radar") && value < 0) throw new RangeError(`Dataset ${index} circular and radial values must be nonnegative.`);
 			return value;
 		});
 	}
@@ -1660,11 +1669,7 @@
 				datasetIndex,
 				visible: this.chart.isDatasetVisible(datasetIndex)
 			}));
-			if ([
-				"pie",
-				"donut",
-				"polarArea"
-			].includes(this.chart.options.type)) {
+			if (isCircularChart(this.chart.options.type)) {
 				const labels = this.chart.options.data.labels;
 				datasets = datasets.flatMap((dataset) => {
 					return labels.map((label, index) => ({
@@ -2920,7 +2925,7 @@
 			const horizontal = this.#settings.type === "bar" && this.#settings.orientation === "horizontal";
 			const scaleSize = horizontal ? this.#width : this.#height;
 			const tickSize = this.#settings.font.size * (horizontal ? 5 : 2.5);
-			const maxSteps = ["radar", "polarArea"].includes(this.#settings.type) ? 5 : Math.floor(scaleSize / tickSize);
+			const maxSteps = usesRadialScale(this.#settings.type) ? 5 : Math.floor(scaleSize / tickSize);
 			this.#outerRect = new Rect(padding, padding, Math.max(0, this.#width - padding * 2), Math.max(0, this.#height - padding * 2));
 			const values = this.#settings.type === "bar" && this.#settings.stacked ? this.#getStackTotals() : this.getValues();
 			this.#scale = createScale(values, maxSteps);
@@ -3019,11 +3024,7 @@
 		*/
 		getValues(axis = "y") {
 			if (!this.#data) return [];
-			const circular = [
-				"pie",
-				"donut",
-				"polarArea"
-			].includes(this.#settings.type);
+			const circular = isCircularChart(this.#settings.type);
 			const scatter = this.#settings.type === "scatter";
 			const values = [];
 			for (const [datasetIndex, dataset] of this.#data.datasets.entries()) {
@@ -3050,11 +3051,7 @@
 		* @returns {boolean} Whether the item is visible.
 		*/
 		isDataVisible(datasetIndex, index) {
-			const circular = [
-				"pie",
-				"donut",
-				"polarArea"
-			].includes(this.#settings?.type);
+			const circular = isCircularChart(this.#settings?.type);
 			return this.#data?.datasets[datasetIndex]?.data[index] != null && this.isDatasetVisible(datasetIndex) && (!circular || !this.#hiddenItems.has(`${datasetIndex}:${index}`));
 		}
 		/**
@@ -3129,11 +3126,7 @@
 		* @param {boolean} visible Whether to show the item.
 		*/
 		setDataVisibility(datasetIndex, index, visible) {
-			if (![
-				"pie",
-				"donut",
-				"polarArea"
-			].includes(this.#settings?.type) || this.#data?.datasets[datasetIndex]?.data[index] == null) return;
+			if (!isCircularChart(this.#settings?.type) || this.#data?.datasets[datasetIndex]?.data[index] == null) return;
 			const key = `${datasetIndex}:${index}`;
 			if (visible) this.#hiddenItems.delete(key);
 			else this.#hiddenItems.add(key);
@@ -3178,7 +3171,7 @@
 				title: new Title(this, this.#settings.title),
 				legend: new Legend(this, this.#settings.legend)
 			};
-			if (["radar", "polarArea"].includes(this.#settings.type)) this.#layers.grid = new RadialGrid(this, this.#settings.scales.r);
+			if (usesRadialScale(this.#settings.type)) this.#layers.grid = new RadialGrid(this, this.#settings.scales.r);
 			else if (!["pie", "donut"].includes(this.#settings.type)) {
 				this.#layers.ticksX = new LabelsX(this, this.#settings.scales.x.ticks);
 				this.#layers.ticksY = new LabelsY(this, this.#settings.scales.y.ticks);
@@ -3202,7 +3195,7 @@
 				case "pie":
 				case "donut": this.#layers.chart = new PieChart(this, this.#settings.scales);
 			}
-			if (["radar", "polarArea"].includes(this.#settings.type)) this.#layers.ticksR = new LabelsR(this, this.#settings.scales.r.ticks);
+			if (usesRadialScale(this.#settings.type)) this.#layers.ticksR = new LabelsR(this, this.#settings.scales.r.ticks);
 			this.#layers.tooltip = new Tooltip(this, this.#settings.tooltip);
 		}
 		/**
@@ -3335,11 +3328,7 @@
 			this.#layers.chart.setActive(item);
 			this.#layers.tooltip.setActive(item);
 			this.#layers.tooltip.render();
-			if ([
-				"pie",
-				"donut",
-				"polarArea"
-			].includes(this.#settings.type)) this.#layers.chart.render(this.#progress);
+			if (isCircularChart(this.#settings.type)) this.#layers.chart.render(this.#progress);
 			if (item && this.#settings.tooltip.display) this.#canvas.setAttribute("aria-description", `${item.label}. ${item.datasetLabel}: ${formatValue(item.value)}`);
 			else this.#canvas.removeAttribute("aria-description");
 			this.draw();

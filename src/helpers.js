@@ -8,6 +8,22 @@
  */
 
 /**
+ * @param {string} type The chart type.
+ * @returns {boolean} Whether colors, visibility and legend entries apply to individual slices.
+ */
+export function isCircularChart(type) {
+    return ['pie', 'donut', 'polarArea'].includes(type);
+}
+
+/**
+ * @param {string} type The chart type.
+ * @returns {boolean} Whether the chart needs radial grid lines and ticks.
+ */
+export function usesRadialScale(type) {
+    return type === 'radar' || type === 'polarArea';
+}
+
+/**
  * Measures text using a font-metric fallback for older canvas implementations.
  * @param {CanvasRenderingContext2D} context The measuring context.
  * @param {string|number} text The text to measure.
