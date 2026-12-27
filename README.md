@@ -48,7 +48,7 @@ Import the minified ESM bundle directly from a CDN:
 
 ```html
 <script type="module">
-    import Chart from 'https://cdn.jsdelivr.net/npm/@fr0st/charts@1/dist/frost-charts.esm.min.js';
+    import Chart from 'https://cdn.jsdelivr.net/npm/@fr0st/charts@2/dist/frost-charts.esm.min.js';
 </script>
 ```
 
@@ -59,7 +59,7 @@ Load the bundle from your own copy or a CDN:
 ```html
 <script src="/path/to/dist/frost-charts.min.js"></script>
 <!-- or -->
-<script src="https://cdn.jsdelivr.net/npm/@fr0st/charts@1/dist/frost-charts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fr0st/charts@2/dist/frost-charts.min.js"></script>
 <script>
     const { Chart } = globalThis;
 </script>
