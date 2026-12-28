@@ -107,7 +107,7 @@ Options are resolved in this order:
 
 Resolved `instance.options` contain copied arrays and plain objects, which are recursively frozen. Callbacks, dates, and class instances retain their original references and are not frozen. Use `setSettings()` to merge changed options into an existing chart.
 
-`Chart.defaults` may be customized before creating instances. See [src/chart.js](./src/chart.js) for the complete defaults.
+Inspect or change `Chart.defaults` before creating a chart.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -274,7 +274,7 @@ chart.setSettings({ legend: { position: 'bottom' } });
 console.log(chart.getValues()); // [15, 21, 8, 30]
 ```
 
-The `Chart` class exposes the renderers as `Chart.Bar`, `Chart.Line`, `Chart.Area`, `Chart.Scatter`, `Chart.Pie`, `Chart.Donut`, `Chart.PolarArea`, and `Chart.Radar`. Layer and geometry classes are available as `Chart.Grid`, `Chart.Layer`, `Chart.Legend`, `Chart.Rect`, `Chart.Title`, and `Chart.Tooltip`. Area and scatter share the line renderer; donut shares the pie renderer.
+The `Chart` class exposes the renderers as `Chart.Bar`, `Chart.Line`, `Chart.Area`, `Chart.Scatter`, `Chart.Pie`, `Chart.Donut`, `Chart.PolarArea`, and `Chart.Radar`. Layer and geometry classes are available as `Chart.Grid`, `Chart.Layer`, `Chart.Legend`, `Chart.Rect`, `Chart.Title`, and `Chart.Tooltip`.
 
 ## Lifecycle
 
@@ -296,23 +296,9 @@ Animations respect `prefers-reduced-motion` and render immediately when reduced 
 
 ## Development
 
-Install dependencies with `npm ci`, then install Playwright browsers with `npx playwright install --with-deps`.
+From a source checkout, run `npm ci` and `npm run build`, then open [the demo](./demo/index.html) in your browser. The demo loads Frost UI styles from jsDelivr.
 
-```bash
-npm test
-npm run lint
-npm run build
-```
-
-`npm test` rebuilds the bundles, then runs the Playwright suite in Chromium, Firefox, and WebKit. `npm run test:browser` runs the suite against the existing bundles, so rebuild after changing source files.
-
-After building, `npm run test:coverage` runs Chromium tests and writes coverage reports to `coverage/`.
-
-The test server uses port `3002` by default. Set `PORT` to use a different port.
-
-`npm run test:headed` and `npm run test:ui` also use the existing bundles and open headed browsers or the Playwright UI.
-
-After building, open [`demo/index.html`](./demo/index.html) in your browser. The demo uses the local build and loads Frost UI styles from jsDelivr.
+See [Contributing](./CONTRIBUTING.md) for linting and test instructions.
 
 ## License
 
